@@ -1,0 +1,380 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --af-bg: #1a1a2e;
+    --af-mid: #16213e;
+    --af-panel: #0f3460;
+    --af-accent: #e94560;
+    --af-accent-l: #ff6b6b;
+    --af-text: #eaeaea;
+    --af-muted: #8892a4;
+  }
+  #airfox {
+    background: var(--af-bg);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #2a2a4a;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    height: 580px;
+    display: flex;
+    flex-direction: column;
+  }
+  /* titlebar */
+  #titlebar {
+    background: #0d0d1e;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #2a2a4a;
+    flex-shrink: 0;
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-r { background: #e94560; }
+  .dot-y { background: #f0c040; }
+  .dot-g { background: #3dd68c; }
+  #brand { color: var(--af-accent); font-weight: 700; font-size: 13px; margin-left: 8px; letter-spacing: 0.5px; }
+  /* tabs */
+  #tabbar {
+    background: var(--af-mid);
+    display: flex;
+    align-items: flex-end;
+    padding: 8px 8px 0;
+    gap: 3px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #2a2a4a;
+    overflow-x: auto;
+  }
+  #tabbar::-webkit-scrollbar { height: 3px; }
+  #tabbar::-webkit-scrollbar-thumb { background: var(--af-accent); border-radius: 2px; }
+  .tab {
+    background: var(--af-panel);
+    color: var(--af-muted);
+    border: none;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    max-width: 180px;
+    min-width: 100px;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .tab.active {
+    background: var(--af-bg);
+    color: var(--af-text);
+    border-top: 2px solid var(--af-accent);
+  }
+  .tab:hover:not(.active) { background: #1a2d5a; color: var(--af-text); }
+  .tab-title { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .tab-close {
+    opacity: 0.5;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0 2px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .tab-close:hover { opacity: 1; background: var(--af-accent); color: white; }
+  #new-tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--af-muted);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px 10px 8px;
+    border-radius: 6px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  #new-tab-btn:hover { color: var(--af-accent); background: var(--af-panel); }
+  /* toolbar */
+  #toolbar {
+    background: var(--af-mid);
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    border-bottom: 2px solid var(--af-panel);
+  }
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--af-text);
+    font-size: 16px;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.12s;
+  }
+  .nav-btn:hover { background: var(--af-panel); color: var(--af-accent-l); }
+  .nav-btn:active { background: var(--af-accent); color: white; }
+  #url-bar {
+    flex: 1;
+    background: var(--af-bg);
+    color: var(--af-text);
+    border: 1px solid var(--af-panel);
+    border-radius: 18px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-family: 'Consolas', monospace;
+    outline: none;
+    transition: border 0.15s;
+  }
+  #url-bar:focus { border: 2px solid var(--af-accent); background: #0d0d1e; }
+  /* progress */
+  #progress-bar {
+    height: 3px;
+    background: var(--af-accent);
+    width: 0%;
+    transition: width 0.3s;
+    flex-shrink: 0;
+  }
+  /* content area */
+  #content {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    background: #fff;
+  }
+  #browser-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+  #splash {
+    position: absolute;
+    inset: 0;
+    background: var(--af-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    color: var(--af-text);
+  }
+  #splash-logo { font-size: 52px; line-height: 1; }
+  #splash-title { font-size: 28px; font-weight: 700; color: var(--af-accent); letter-spacing: 1px; }
+  #splash-sub { color: var(--af-muted); font-size: 14px; }
+  #splash-search {
+    display: flex;
+    gap: 8px;
+    width: 380px;
+    max-width: 90%;
+  }
+  #splash-input {
+    flex: 1;
+    background: #0f3460;
+    border: 1px solid #2a4a80;
+    border-radius: 24px;
+    padding: 10px 18px;
+    color: var(--af-text);
+    font-size: 14px;
+    outline: none;
+  }
+  #splash-input:focus { border-color: var(--af-accent); }
+  #splash-go {
+    background: var(--af-accent);
+    border: none;
+    border-radius: 24px;
+    color: white;
+    padding: 10px 20px;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  #splash-go:hover { background: var(--af-accent-l); }
+  .quick-link {
+    background: var(--af-panel);
+    border: none;
+    border-radius: 10px;
+    color: var(--af-muted);
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  .quick-link:hover { background: var(--af-accent); color: white; }
+  #quick-links { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 420px; }
+  /* statusbar */
+  #statusbar {
+    background: var(--af-mid);
+    padding: 3px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    border-top: 1px solid #2a2a4a;
+  }
+  #status-text { color: var(--af-muted); font-size: 11px; }
+  #status-right { color: var(--af-muted); font-size: 11px; }
+</style>
+
+<h2 class="sr-only" style="position:absolute;left:-9999px">The Last Airfox — web browser demo</h2>
+
+<div id="airfox">
+  <div id="titlebar">
+    <div class="dot dot-r"></div>
+    <div class="dot dot-y"></div>
+    <div class="dot dot-g"></div>
+    <span id="brand">🦊 The Last Airfox</span>
+  </div>
+
+  <div id="tabbar">
+    <div class="tab active" data-id="0">
+      <span class="tab-title">New Tab</span>
+      <span class="tab-close" onclick="closeTab(0)">×</span>
+    </div>
+    <button id="new-tab-btn" onclick="newTab()" title="New Tab">+</button>
+  </div>
+
+  <div id="toolbar">
+    <button class="nav-btn" onclick="goBack()" title="Back">←</button>
+    <button class="nav-btn" onclick="goForward()" title="Forward">→</button>
+    <button class="nav-btn" onclick="reload()" title="Reload">↺</button>
+    <button class="nav-btn" onclick="goHome()" title="Home">⌂</button>
+    <input id="url-bar" type="text" placeholder="  Search or enter address…" onkeydown="urlKeydown(event)" />
+    <button class="nav-btn" onclick="navigate()" title="Go" style="font-size:14px">▶</button>
+  </div>
+
+  <div id="progress-bar"></div>
+
+  <div id="content">
+    <div id="splash">
+      <div id="splash-logo">🦊</div>
+      <div id="splash-title">The Last Airfox</div>
+      <div id="splash-sub">Your web, your way.</div>
+      <div id="splash-search">
+        <input id="splash-input" type="text" placeholder="Search or enter URL…" onkeydown="splashKey(event)" />
+        <button id="splash-go" onclick="splashSearch()">Go</button>
+      </div>
+      <div id="quick-links">
+        <button class="quick-link" onclick="loadUrl('https://google.com')">Google</button>
+        <button class="quick-link" onclick="loadUrl('https://github.com')">GitHub</button>
+        <button class="quick-link" onclick="loadUrl('https://wikipedia.org')">Wikipedia</button>
+        <button class="quick-link" onclick="loadUrl('https://youtube.com')">YouTube</button>
+        <button class="quick-link" onclick="loadUrl('https://reddit.com')">Reddit</button>
+      </div>
+    </div>
+    <iframe id="browser-iframe" style="display:none" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+  </div>
+
+  <div id="statusbar">
+    <span id="status-text">🦊 Ready</span>
+    <span id="status-right">Built with Python & PyQt6 — HTML preview</span>
+  </div>
+</div>
+
+<script>
+  let tabs = [{ id: 0, title: 'New Tab', url: '' }];
+  let activeId = 0;
+  let tabCounter = 1;
+  const iframe = document.getElementById('browser-iframe');
+  const splash = document.getElementById('splash');
+  const urlBar = document.getElementById('url-bar');
+  const statusText = document.getElementById('status-text');
+  const progressBar = document.getElementById('progress-bar');
+
+  function setProgress(p) {
+    progressBar.style.width = p + '%';
+    if (p >= 100) setTimeout(() => progressBar.style.width = '0%', 400);
+  }
+
+  function renderTabs() {
+    const bar = document.getElementById('tabbar');
+    const newBtn = document.getElementById('new-tab-btn');
+    bar.innerHTML = '';
+    tabs.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'tab' + (t.id === activeId ? ' active' : '');
+      div.dataset.id = t.id;
+      div.innerHTML = `<span class="tab-title">${t.title}</span><span class="tab-close" onclick="closeTab(${t.id})">×</span>`;
+      div.addEventListener('click', e => { if (!e.target.classList.contains('tab-close')) switchTab(t.id); });
+      bar.appendChild(div);
+    });
+    bar.appendChild(newBtn);
+  }
+
+  function switchTab(id) {
+    activeId = id;
+    const t = tabs.find(x => x.id === id);
+    urlBar.value = t.url;
+    if (t.url) showIframe(); else showSplash();
+    renderTabs();
+    statusText.textContent = t.url ? '✓ ' + t.url : '🦊 Ready';
+  }
+
+  function newTab() {
+    const id = tabCounter++;
+    tabs.push({ id, title: 'New Tab', url: '' });
+    activeId = id;
+    showSplash();
+    urlBar.value = '';
+    renderTabs();
+    statusText.textContent = '🦊 Ready';
+  }
+
+  function closeTab(id) {
+    if (tabs.length === 1) { newTab(); tabs = tabs.filter(x => x.id !== id); renderTabs(); return; }
+    const idx = tabs.findIndex(x => x.id === id);
+    tabs = tabs.filter(x => x.id !== id);
+    if (activeId === id) {
+      const next = tabs[Math.min(idx, tabs.length - 1)];
+      activeId = next.id;
+      urlBar.value = next.url;
+      if (next.url) showIframe(); else showSplash();
+    }
+    renderTabs();
+  }
+
+  function showSplash() { splash.style.display = 'flex'; iframe.style.display = 'none'; }
+  function showIframe() { splash.style.display = 'none'; iframe.style.display = 'block'; }
+
+  function resolveUrl(raw) {
+    raw = raw.trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    if (/^[\w-]+\.[a-z]{2,}/i.test(raw) && !raw.includes(' ')) return 'https://' + raw;
+    return 'https://www.google.com/search?q=' + encodeURIComponent(raw);
+  }
+
+  function loadUrl(url) {
+    const resolved = resolveUrl(url);
+    urlBar.value = resolved;
+    const t = tabs.find(x => x.id === activeId);
+    if (t) { t.url = resolved; t.title = new URL(resolved).hostname.replace('www.', ''); renderTabs(); }
+    setProgress(30);
+    iframe.src = resolved;
+    showIframe();
+    statusText.textContent = '⏳ Loading ' + resolved;
+    iframe.onload = () => {
+      setProgress(100);
+      statusText.textContent = '✓ ' + resolved;
+      try { const t2 = tabs.find(x => x.id === activeId); if (t2) { t2.title = iframe.contentDocument?.title || t2.title; renderTabs(); } } catch(e) {}
+    };
+  }
+
+  function navigate() { loadUrl(urlBar.value); }
+  function urlKeydown(e) { if (e.key === 'Enter') navigate(); }
+  function splashSearch() { const v = document.getElementById('splash-input').value.trim(); if (v) loadUrl(v); }
+  function splashKey(e) { if (e.key === 'Enter') splashSearch(); }
+  function goBack() { iframe.contentWindow?.history.back(); statusText.textContent = '← Going back…'; }
+  function goForward() { iframe.contentWindow?.history.forward(); statusText.textContent = '→ Going forward…'; }
+  function reload() { if (iframe.src) { iframe.src = iframe.src; setProgress(20); } }
+  function goHome() { showSplash(); urlBar.value = ''; const t = tabs.find(x => x.id === activeId); if (t) { t.url = ''; t.title = 'New Tab'; renderTabs(); } statusText.textContent = '🦊 Ready'; }
+
+  renderTabs();
+</script>
